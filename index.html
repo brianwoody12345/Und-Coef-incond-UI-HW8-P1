@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initial Value Problems</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Latin+Modern+Math&family=CMU+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a1a;
+            color: #ffffff;
+            font-family: 'CMU Serif', 'Latin Modern Math', serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .scene {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .math-container {
+            text-align: center;
+            max-width: 1100px;
+            width: 95%;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .title {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-align: center;
+            font-family: 'Latin Modern Math', 'CMU Serif', serif;
+            flex-shrink: 0;
+        }
+        
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .math-line {
+            font-size: 1.5em;
+            margin: 8px 0;
+            color: #e3f2fd;
+            text-align: center;
+            line-height: 1.2;
+            opacity: 0;
+            transform: translateY(20px);
+            max-width: 100%;
+        }
+        
+        .compact-line {
+            font-size: 1.4em;
+            margin: 6px 0;
+            line-height: 1.1;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-in {
+            animation: fadeInUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .superscript {
+            vertical-align: super;
+            font-size: 0.7em;
+            margin-left: 1px;
+        }
+        
+        .subscript {
+            vertical-align: sub;
+            font-size: 0.7em;
+            margin-left: 1px;
+        }
+        
+        .matrix {
+            display: inline-table;
+            vertical-align: middle;
+            margin: 0 3px;
+            border-collapse: collapse;
+        }
+        
+        .matrix-row {
+            display: table-row;
+        }
+        
+        .matrix-cell {
+            display: table-cell;
+            padding: 0px 4px;
+            text-align: center;
+            font-size: 0.8em;
+        }
+        
+        .vertical-bar {
+            border-left: 1px solid #e3f2fd;
+            border-right: 1px solid #e3f2fd;
+            padding: 0 4px;
+            margin: 0 3px;
+            display: inline-block;
+        }
+        
+        .final-box {
+            border: 2px solid #4fc3f7;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin: 15px 0;
+            background: rgba(79, 195, 247, 0.1);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.25);
+            font-size: 1.8em;
+            font-weight: bold;
+            flex-shrink: 0;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .slide-counter {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            color: #666;
+            font-size: 0.9em;
+            font-family: 'CMU Serif', serif;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            background: rgba(79, 195, 247, 0.2);
+            border: 1px solid #4fc3f7;
+            color: #4fc3f7;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'CMU Serif', serif;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(79, 195, 247, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .control-btn:disabled:hover {
+            background: rgba(79, 195, 247, 0.2);
+            transform: none;
+        }
+        
+        .paused {
+            background: rgba(255, 87, 87, 0.2);
+            border-color: #ff5757;
+            color: #ff5757;
+        }
+        
+        .spacer {
+            height: 5px;
+            flex-shrink: 0;
+        }
+        
+        .tiny-spacer {
+            height: 3px;
+            flex-shrink: 0;
+        }
+        
+        .highlight {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+        
+        .step-number {
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+        
+        .coefficient-box {
+            border: 1px solid #ffeb3b;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            background: rgba(255, 235, 59, 0.1);
+            display: inline-block;
+        }
+        
+        .initial-condition {
+            color: #ff9800;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="math-container">
+            <div class="title" id="slideTitle">Initial Value Problems</div>
+            <div class="content-area" id="contentArea">
+                <div class="math-line">Problem 1: Find general solution of initial value problems</div>
+                <div class="spacer"></div>
+                <div class="math-line">(A) y″ + 4y = 3sin(2t), y(0)=2, y′(0)=-1</div>
+                <div class="math-line">(B) y″ + 2y′ + 5y = 4e⁻ᵗcos(2t), y(0)=1, y′(0)=0</div>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="control-btn" id="pauseBtn">Pause</button>
+            <button class="control-btn" id="prevBtn" disabled>Previous</button>
+            <button class="control-btn" id="nextBtn">Next</button>
+        </div>
+        <div class="slide-counter" id="counter">1/20</div>
+    </div>
+
+    <script>
+        const slides = [
+            {
+                title: "Problem Statement",
+                content: [
+                    "<span class='step-number'>Problem 1:</span> Find general solution of IVPs",
+                    "<div class='coefficient-box'>(A) y″ + 4y = 3sin(2t)</div>",
+                    "<span class='initial-condition'>y(0)=2, y′(0)=-1</span>",
+                    "<div class='coefficient-box'>(B) y″ + 2y′ + 5y = 4e⁻ᵗcos(2t)</div>",
+                    "<span class='initial-condition'>y(0)=1, y′(0)=0</span>"
+                ],
+                duration: 8000
+            },
+            // PART A - Homogeneous Solution
+            {
+                title: "Part A: Homogeneous Solution",
+                content: [
+                    "<span class='step-number'>Part A:</span> y″ + 4y = 3sin(2t)",
+                    "Homogeneous equation: y″ + 4y = 0",
+                    "Characteristic equation: r² + 4 = 0",
+                    "r² = -4 ⇒ r = ±2i",
+                    "Homogeneous solution:",
+                    "yₕ(t) = c₁cos(2t) + c₂sin(2t)"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Particular Solution - Resonance Case",
+                content: [
+                    "Nonhomogeneous term: 3sin(2t)",
+                    "Frequency ω = 2 matches homogeneous solution",
+                    "This is RESONANCE!",
+                    "Standard guess for sin(2t) would be:",
+                    "Acos(2t) + Bsin(2t)",
+                    "But this matches homogeneous solution",
+                    "Multiply by t: Yₚ = t[Acos(2t) + Bsin(2t)]"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part A: Compute Derivatives for Particular Solution",
+                content: [
+                    "Yₚ = t[Acos(2t) + Bsin(2t)]",
+                    "Yₚ′ = [Acos(2t) + Bsin(2t)] + t[-2Asin(2t) + 2Bcos(2t)]",
+                    "Yₚ″ = [-2Asin(2t) + 2Bcos(2t)] + [-2Asin(2t) + 2Bcos(2t)]",
+                    "     + t[-4Acos(2t) - 4Bsin(2t)]",
+                    "Yₚ″ = -4Asin(2t) + 4Bcos(2t) - 4t[Acos(2t) + Bsin(2t)]"
+                ],
+                duration: 10000
+            },
+            {
+                title: "Part A: Substitute into Differential Equation",
+                content: [
+                    "Yₚ″ + 4Yₚ = [-4Asin(2t) + 4Bcos(2t) - 4t(Acos(2t) + Bsin(2t))]",
+                    "     + 4[t(Acos(2t) + Bsin(2t))]",
+                    "= -4Asin(2t) + 4Bcos(2t)",
+                    "Set equal to 3sin(2t):",
+                    "-4Asin(2t) + 4Bcos(2t) = 3sin(2t)",
+                    "Compare coefficients:",
+                    "-4A = 3, 4B = 0",
+                    "A = -3/4, B = 0"
+                ],
+                duration: 10000
+            },
+            {
+                title: "Part A: Particular Solution Found",
+                content: [
+                    "Yₚ(t) = t[(-3/4)cos(2t) + 0·sin(2t)]",
+                    "Yₚ(t) = -¾ t cos(2t)",
+                    "General solution:",
+                    "y(t) = yₕ(t) + yₚ(t)",
+                    "y(t) = c₁cos(2t) + c₂sin(2t) - ¾ t cos(2t)"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Apply Initial Conditions",
+                content: [
+                    "y(t) = c₁cos(2t) + c₂sin(2t) - ¾ t cos(2t)",
+                    "<span class='initial-condition'>y(0) = 2:</span>",
+                    "c₁cos(0) + c₂sin(0) - 0 = 2",
+                    "c₁ = 2"
+                ],
+                duration: 7000
+            },
+            {
+                title: "Part A: Compute Derivative for Second Condition",
+                content: [
+                    "y′(t) = -2c₁sin(2t) + 2c₂cos(2t) - ¾ cos(2t) + (3/2)t sin(2t)",
+                    "<span class='initial-condition'>y′(0) = -1:</span>",
+                    "y′(0) = -2c₁sin(0) + 2c₂cos(0) - ¾ cos(0) + 0",
+                    "= 2c₂ - ¾ = -1",
+                    "2c₂ = -1 + ¾ = -¼",
+                    "c₂ = -⅛"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part A: Final Solution",
+                content: [
+                    "<span class='step-number'>Part A Complete Solution:</span>",
+                    "y(t) = c₁cos(2t) + c₂sin(2t) - ¾ t cos(2t)",
+                    "c₁ = 2, c₂ = -⅛",
+                    "<div class='final-box'>y(t) = 2cos(2t) - ⅛ sin(2t) - ¾ t cos(2t)</div>",
+                    "✓ Part A Complete"
+                ],
+                duration: 8000
+            },
+            // PART B - Homogeneous Solution
+            {
+                title: "Part B: Homogeneous Solution",
+                content: [
+                    "<span class='step-number'>Part B:</span> y″ + 2y′ + 5y = 4e⁻ᵗcos(2t)",
+                    "Homogeneous equation: y″ + 2y′ + 5y = 0",
+                    "Characteristic equation: r² + 2r + 5 = 0",
+                    "r = [-2 ± √(4 - 20)]/2 = [-2 ± √(-16)]/2",
+                    "r = -1 ± 2i",
+                    "Homogeneous solution:",
+                    "yₕ(t) = e⁻ᵗ[c₁cos(2t) + c₂sin(2t)]"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part B: Particular Solution Form",
+                content: [
+                    "Nonhomogeneous term: 4e⁻ᵗcos(2t)",
+                    "Note: -1 ± 2i are roots of characteristic equation",
+                    "This is RESONANCE with exponential-trig term!",
+                    "Standard guess would be: e⁻ᵗ[Acos(2t) + Bsin(2t)]",
+                    "But this matches homogeneous solution",
+                    "Multiply by t: Yₚ = te⁻ᵗ[Acos(2t) + Bsin(2t)]"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part B: Compute First Derivative",
+                content: [
+                    "Yₚ = te⁻ᵗ[Acos(2t) + Bsin(2t)]",
+                    "Yₚ′ = e⁻ᵗ[Acos(2t) + Bsin(2t)] + te⁻ᵗ[-Acos(2t) - Bsin(2t)]",
+                    "     + te⁻ᵗ[-2Asin(2t) + 2Bcos(2t)]",
+                    "Yₚ′ = e⁻ᵗ[(A - At + 2Bt)cos(2t) + (B - Bt - 2At)sin(2t)]"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part B: Compute Second Derivative",
+                content: [
+                    "Yₚ″ = e⁻ᵗ[(-2A + At - 4Bt - A + 2B)cos(2t)",
+                    "     + (-2B + Bt + 4At - B - 2A)sin(2t)]",
+                    "After simplification:",
+                    "Yₚ″ = e⁻ᵗ[(-3A + 4B + At - 4Bt)cos(2t)",
+                    "     + (-3B - 4A + Bt + 4At)sin(2t)]"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part B: Substitute into Differential Equation",
+                content: [
+                    "Yₚ″ + 2Yₚ′ + 5Yₚ = 4e⁻ᵗcos(2t)",
+                    "After substituting and simplifying:",
+                    "Coefficient of e⁻ᵗcos(2t): -4B = 4",
+                    "Coefficient of e⁻ᵗsin(2t): 4A = 0",
+                    "Therefore: A = 0, B = -1"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part B: Particular Solution Found",
+                content: [
+                    "Yₚ(t) = te⁻ᵗ[0·cos(2t) + (-1)sin(2t)]",
+                    "Yₚ(t) = -te⁻ᵗsin(2t)",
+                    "General solution:",
+                    "y(t) = e⁻ᵗ[c₁cos(2t) + c₂sin(2t)] - te⁻ᵗsin(2t)"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part B: Apply First Initial Condition",
+                content: [
+                    "y(t) = e⁻ᵗ[c₁cos(2t) + c₂sin(2t)] - te⁻ᵗsin(2t)",
+                    "<span class='initial-condition'>y(0) = 1:</span>",
+                    "y(0) = e⁰[c₁cos(0) + c₂sin(0)] - 0",
+                    "= c₁ = 1",
+                    "So c₁ = 1"
+                ],
+                duration: 7000
+            },
+            {
+                title: "Part B: Compute Derivative for Second Condition",
+                content: [
+                    "y′(t) = -e⁻ᵗ[cos(2t) + c₂sin(2t)]",
+                    "     + e⁻ᵗ[-2sin(2t) + 2c₂cos(2t)]",
+                    "     - e⁻ᵗsin(2t) + 2te⁻ᵗcos(2t) - te⁻ᵗsin(2t)",
+                    "After simplification:",
+                    "y′(t) = e⁻ᵗ[(-1 - 2t)sin(2t) + (2c₂ - 1)cos(2t)]"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part B: Apply Second Initial Condition",
+                content: [
+                    "y′(t) = e⁻ᵗ[(-1 - 2t)sin(2t) + (2c₂ - 1)cos(2t)]",
+                    "<span class='initial-condition'>y′(0) = 0:</span>",
+                    "y′(0) = e⁰[(-1 - 0)sin(0) + (2c₂ - 1)cos(0)]",
+                    "= 2c₂ - 1 = 0",
+                    "2c₂ = 1 ⇒ c₂ = ½"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part B: Final Solution",
+                content: [
+                    "<span class='step-number'>Part B Complete Solution:</span>",
+                    "y(t) = e⁻ᵗ[c₁cos(2t) + c₂sin(2t)] - te⁻ᵗsin(2t)",
+                    "c₁ = 1, c₂ = ½",
+                    "<div class='final-box'>y(t) = e⁻ᵗ[cos(2t) + ½ sin(2t)] - te⁻ᵗsin(2t)</div>",
+                    "✓ Both Parts Complete!"
+                ],
+                duration: 8000
+            }
+        ];
+
+        let currentSlide = 0;
+        let slideInterval;
+        let isPaused = false;
+
+        function showSlide(slideIndex) {
+            const slide = slides[slideIndex];
+            const titleElement = document.getElementById('slideTitle');
+            const contentArea = document.getElementById('contentArea');
+            const counter = document.getElementById('counter');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Update title
+            titleElement.textContent = slide.title;
+            
+            // Build content
+            let contentHTML = '';
+            slide.content.forEach(line => {
+                if (line.includes('final-box')) {
+                    contentHTML += line;
+                } else {
+                    contentHTML += `<div class="math-line">${line}</div>`;
+                }
+                if (!line.includes('final-box')) {
+                    contentHTML += `<div class="tiny-spacer"></div>`;
+                }
+            });
+            
+            contentArea.innerHTML = contentHTML;
+            counter.textContent = `${slideIndex + 1}/${slides.length}`;
+            
+            // Update button states
+            prevBtn.disabled = slideIndex === 0;
+            nextBtn.disabled = slideIndex === slides.length - 1;
+            
+            // Animate ALL elements with proper sequential timing
+            const allElements = contentArea.querySelectorAll('.math-line, .compact-line, .final-box');
+            allElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.4}s`;
+                element.classList.remove('fade-in');
+                setTimeout(() => {
+                    element.classList.add('fade-in');
+                }, 100 + (index * 400));
+            });
+            
+            currentSlide = slideIndex;
+            
+            // Set up auto-advance with custom duration for each slide
+            if (!isPaused) {
+                clearInterval(slideInterval);
+                slideInterval = setInterval(nextSlide, slide.duration);
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function togglePause() {
+            const pauseBtn = document.getElementById('pauseBtn');
+            isPaused = !isPaused;
+            
+            if (isPaused) {
+                clearInterval(slideInterval);
+                pauseBtn.textContent = 'Resume';
+                pauseBtn.classList.add('paused');
+            } else {
+                pauseBtn.textContent = 'Pause';
+                pauseBtn.classList.remove('paused');
+                // Resume with current slide's duration
+                slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+            }
+        }
+
+        // Event listeners for controls
+        document.getElementById('pauseBtn').addEventListener('click', togglePause);
+        document.getElementById('prevBtn').addEventListener('click', previousSlide);
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+        // Manual navigation via click/spacebar (doesn't affect pause state)
+        document.addEventListener('click', (e) => {
+            // Only advance if clicking on the main content (not controls)
+            if (!e.target.closest('.controls')) {
+                clearInterval(slideInterval);
+                nextSlide();
+                if (!isPaused) {
+                    slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+                }
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'ArrowRight') {
+                clearInterval(slideInterval);
+                nextSlide();
+                if (!isPaused) {
+                    slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+                }
+            } else if (e.key === 'ArrowLeft') {
+                clearInterval(slideInterval);
+                previousSlide();
+                if (!isPaused) {
+                    slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+                }
+            } else if (e.key === 'p' || e.key === 'P') {
+                togglePause();
+            }
+        });
+
+        // Start with first slide
+        showSlide(0);
+    </script>
+</body>
+</html>
